@@ -100,6 +100,30 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(comparison["missing"], ["../private.txt"])
         self.assertEqual(comparison["extra"], ["A.md"])
 
+    def test_scan_summary_uses_singular_for_one(self):
+        project = self.base / "One file"
+        project.mkdir()
+        (project / "index.md").write_text("![photo](missing.jpg)", encoding="utf-8")
+        result = self.cli("scan", project)
+        self.assertIn("1 of 1 file local · 1 source inspected · 1 reference\n", result.stdout)
+        self.assertIn("1 blocker · 0 to review · 0 excluded\n", result.stdout)
+
+    def test_scan_summary_uses_plural_for_zero_and_many(self):
+        empty = self.base / "Empty"
+        empty.mkdir()
+        result = self.cli("scan", empty)
+        self.assertIn("0 of 0 files local · 0 sources inspected · 0 references\n", result.stdout)
+        self.assertIn("0 blockers · 0 to review · 0 excluded\n", result.stdout)
+
+        many = self.base / "Many"
+        many.mkdir()
+        (many / "a.md").write_text("![a](gone.jpg)\n![b](lost.jpg)", encoding="utf-8")
+        (many / "b.md").write_text("![c](here.jpg)", encoding="utf-8")
+        (many / "here.jpg").write_bytes(b"demo")
+        result = self.cli("scan", many)
+        self.assertIn("3 of 3 files local · 2 sources inspected · 3 references\n", result.stdout)
+        self.assertIn("2 blockers · 0 to review · 0 excluded\n", result.stdout)
+
     def test_json_stdout_and_exit_codes(self):
         result = self.cli("scan", "--sample", "--fail-on", "blockers", "--json", "-")
         self.assertEqual(result.returncode, 1)
