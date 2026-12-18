@@ -25,6 +25,23 @@ class ProjectTests(unittest.TestCase):
         path.write_bytes(contents.encode("utf-8") if isinstance(contents, str) else contents)
         return path
 
+    def test_notebook_blank_attachment_list_is_missing_but_data_list_is_present(self):
+        def notebook(attachments):
+            return json.dumps({"cells": [{
+                "cell_type": "markdown",
+                "source": ["![a](attachment:a.png)"],
+                "attachments": attachments,
+            }]})
+
+        self.put("blank.ipynb", notebook({"a.png": {"image/png": ["", "  "]}}))
+        self.put("ok.ipynb", notebook({"a.png": {"image/png": ["aGVs", "bG8="]}}))
+        finding, = scan(self.root)["findings"]
+        self.assertEqual((finding["kind"], finding["target"]), ("attachment", "a.png"))
+        self.assertEqual([s["file"] for s in finding["sources"]], ["blank.ipynb"])
+
+        self.put("blank.ipynb", notebook({"a.png": {"image/png": ["aGVsbG8="]}}))
+        self.assertEqual(scan(self.root)["findings"], [])
+
     def test_org_links_resolve_relative_to_note(self):
         self.put("notes/images/lake view.jpg")
         self.put("notes/trip.org", """[[file:images/lake view.jpg]]
@@ -208,23 +225,6 @@ thumbs/sheet.jpg#xywh=160,0,160,90""")
         finding, = report["findings"]
         self.assertEqual((finding["kind"], finding["target"]), ("missing", "lake2.jpg"))
         self.assertEqual(finding["sources"], [{"file": "style.css", "line": 2}])
-
-    def test_notebook_blank_attachment_list_is_missing_but_data_list_is_present(self):
-        def notebook(attachments):
-            return json.dumps({"cells": [{
-                "cell_type": "markdown",
-                "source": ["![a](attachment:a.png)"],
-                "attachments": attachments,
-            }]})
-
-        self.put("blank.ipynb", notebook({"a.png": {"image/png": ["", "  "]}}))
-        self.put("ok.ipynb", notebook({"a.png": {"image/png": ["aGVs", "bG8="]}}))
-        finding, = scan(self.root)["findings"]
-        self.assertEqual((finding["kind"], finding["target"]), ("attachment", "a.png"))
-        self.assertEqual([s["file"] for s in finding["sources"]], ["blank.ipynb"])
-
-        self.put("blank.ipynb", notebook({"a.png": {"image/png": ["aGVsbG8="]}}))
-        self.assertEqual(scan(self.root)["findings"], [])
 
     def test_unsupported_html_base_still_needs_review(self):
         for base in ("https://example.org/", "/root/", "file.html", "../outside/"):
