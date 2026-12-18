@@ -190,6 +190,17 @@ thumbs/sheet.jpg#xywh=160,0,160,90""")
         self.assertEqual((finding["kind"], finding["target"]), ("missing", "lake2.jpg"))
         self.assertEqual(finding["sources"], [{"file": "style.css", "line": 2}])
 
+    def test_css_quoted_literal_text_skipped_but_real_missing_image_reported(self):
+        self.put(
+            "style.css",
+            ".test::before { content: 'image-set(\"example.png\" 1x)'; }\n"
+            '.real { background: url("real.png"); }\n',
+        )
+
+        finding, = scan(self.root)["findings"]
+        self.assertEqual((finding["kind"], finding["target"]), ("missing", "real.png"))
+        self.assertEqual(finding["sources"], [{"file": "style.css", "line": 2}])
+
     def test_unsupported_html_base_still_needs_review(self):
         for base in ("https://example.org/", "/root/", "file.html", "../outside/"):
             with self.subTest(base=base):

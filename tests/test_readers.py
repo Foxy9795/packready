@@ -237,6 +237,14 @@ body {
             ],
         )
 
+    def test_css_quoted_literal_text_is_not_scanned_for_tokens(self):
+        text = """\
+.test::before { content: 'image-set("example.png" 1x)'; }
+.note::after { content: "see url(fake.png) and @import 'fake.css'"; }
+.escaped { content: 'it\\'s just url(also-fake.png) text'; }
+.real { background: image-set("real.png" 1x); }"""
+        self.assertEqual(list(readers.css(text)), [Reference("real.png", 4)])
+
     def test_canvas_resolves_vault_files_and_text(self):
         canvas = r'{"nodes":[{"type":"file","file":"shots/f.png"},{"type":"text","text":"[[FAQ]]"}]}'
         self.assertEqual(
