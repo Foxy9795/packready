@@ -233,6 +233,28 @@ thumbs/sheet.jpg#xywh=160,0,160,90""")
         self.assertEqual(repaired["summary"]["resolved"], 2)
         self.assertEqual(repaired["findings"], [])
 
+    def test_svg_paint_files_resolve_external_urls_and_ignore_internal_fragments(self):
+        self.put("art/drawing.svg", '''<svg xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="local"/></defs>
+<rect fill="url(paints.svg#blue)" stroke="url(outlines.svg#edge)"/>
+<path fill="url(#local)" stroke="black" style="fill: url(styles.svg#paint)"/>
+</svg>''')
+        self.put("art/outlines.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+        self.put("art/styles.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+
+        report = scan(self.root)
+        self.assertEqual(report["summary"]["references"], 3)
+        self.assertEqual(report["summary"]["resolved"], 2)
+        finding, = report["findings"]
+        self.assertEqual((finding["kind"], finding["target"]), ("missing", "art/paints.svg"))
+        self.assertEqual(finding["sources"], [{"file": "art/drawing.svg", "line": 3}])
+
+        self.put("art/paints.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+        repaired = scan(self.root)
+        self.assertEqual(repaired["summary"]["resolved"], 3)
+        self.assertEqual(repaired["status"], "clear")
+        self.assertEqual(repaired["findings"], [])
+
     def test_css_image_set_reports_missing_high_res_candidate(self):
         self.put("style.css", 'body {\n  background: image-set("lake.jpg" 1x, "lake2.jpg" 2x);\n}\n')
         self.put("lake.jpg", b"fixture")
