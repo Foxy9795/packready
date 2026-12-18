@@ -199,6 +199,10 @@ class WebReader(HTMLParser):
                 self.references.append(Reference(link, line))
         if tag == "object" and values.get("data"):
             self.references.append(Reference(values["data"], line))
+        if tag in {"body", "table", "tr", "td", "th"}:
+            background = (values.get("background") or "").strip()
+            if background:
+                self.references.append(Reference(background, line))
         for field in ("src", "poster"):
             if values.get(field):
                 self.references.append(Reference(values[field], line))
