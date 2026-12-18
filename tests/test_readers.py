@@ -263,6 +263,22 @@ body {background:url('sky.jpg')}
             Reference("cell.png", 6, web_base="art/"),
         ])
 
+    def test_svg_paint_attributes_reuse_css_urls_and_keep_source_lines(self):
+        text = '''<base href="art/">
+<svg xmlns="http://www.w3.org/2000/svg">
+<rect fill='url("paint%20box.svg#blue")' stroke="URL( outline.svg#edge )"/>
+<path fill="url(#local)" stroke="none" style="filter: url(effect.svg#shadow)"/>
+<path fill="red" stroke="currentColor" style="fill: url(style.svg#paint)"/>
+</svg>'''
+        self.assertEqual(list(readers.web(text)), [
+            Reference("art/", 1, "base"),
+            Reference("paint%20box.svg#blue", 3, web_base="art/"),
+            Reference("outline.svg#edge", 3, web_base="art/"),
+            Reference("#local", 4, web_base="art/"),
+            Reference("effect.svg#shadow", 4, web_base="art/"),
+            Reference("style.svg#paint", 5, web_base="art/"),
+        ])
+
     def test_html_reads_candidates_only_for_image_preloads(self):
         text = '''<html>
 <link rel="alternate PRELOAD" as="ImAgE" href="fallback.png"

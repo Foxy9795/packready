@@ -208,8 +208,10 @@ class WebReader(HTMLParser):
                 self.references.append(Reference(values[field], line))
         if values.get("srcset"):
             self.references.extend(Reference(url, line) for url in _srcset(values["srcset"]))
-        if values.get("style"):
-            self.add_css(values["style"])
+        # SVG paint attributes can reference another document just like inline CSS.
+        for field in ("fill", "stroke", "style"):
+            if values.get(field):
+                self.add_css(values[field])
 
     def handle_endtag(self, tag: str):
         if tag == "style":
