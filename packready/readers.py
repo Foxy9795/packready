@@ -67,6 +67,7 @@ _CSS_URL = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _CSS_TOKEN = re.compile(
+    r"""(?P<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|"""
     r"""(?P<comment>/\*.*?\*/)|"""
     r"""@import\s+["'](?P<import>[^"']+)["']|"""
     r"""(?P<url>url\(\s*(?:"[^"]*"|'[^']*'|[^()"']*)\s*\))|"""
@@ -126,7 +127,7 @@ def css(text: str) -> Iterator[Reference]:
         previous = match.start()
         pos = match.end()
         kind = match.lastgroup
-        if kind == "comment":
+        if kind in ("comment", "string"):
             continue
         if kind == "import":
             yield Reference(match["import"].strip(), number)
