@@ -44,14 +44,18 @@ def _terminal(value: str) -> str:
     return "".join(c if c.isprintable() else "?" for c in value)
 
 
+def _count(number: int, noun: str) -> str:
+    return f"{number} {noun}" if number == 1 else f"{number} {noun}s"
+
+
 def _print_report(report):
     stats = report["summary"]
     print(f"PackReady · {_terminal(report['project'])} · {report['status']}")
     print(
-        f"{stats['local_files']} of {stats['files']} files local · "
-        f"{stats['sources']} sources inspected · {stats['references']} references"
+        f"{stats['local_files']} of {_count(stats['files'], 'file')} local · "
+        f"{_count(stats['sources'], 'source')} inspected · {_count(stats['references'], 'reference')}"
     )
-    print(f"{stats['blockers']} blockers · {stats['review']} to review · {stats['excluded']} excluded")
+    print(f"{_count(stats['blockers'], 'blocker')} · {stats['review']} to review · {stats['excluded']} excluded")
     if stats["cloud_files"]:
         print(f"Cloud file sizes total {stats['cloud_bytes']:,} bytes. Download size may differ.")
     if not stats["sources"]:
