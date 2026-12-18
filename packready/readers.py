@@ -526,6 +526,18 @@ def canvas(text: str) -> Iterator[Reference]:
                 yield Reference(ref.target, kind=ref.kind)
 
 
+def _attachment_has_data(value: object) -> bool:
+    # Multiline attachment data is stored as a list of chunks, so a
+    # non-empty list can still mean no image data at all.
+    if isinstance(value, str):
+        return bool(value.strip())
+    if isinstance(value, (list, tuple)):
+        return any(_attachment_has_data(item) for item in value)
+    if isinstance(value, dict):
+        return any(_attachment_has_data(item) for item in value.values())
+    return bool(value)
+
+
 @reader("Jupyter notebook", ".ipynb")
 def notebook(text: str) -> Iterator[Reference]:
     for cell in _objects(_object(text), "cells"):
@@ -544,8 +556,7 @@ def notebook(text: str) -> Iterator[Reference]:
                     raise ValueError("Invalid notebook attachments.")
                 entry = attachments.get(name)
                 present = isinstance(entry, dict) and any(
-                    value.strip() if isinstance(value, str) else bool(value)
-                    for value in entry.values()
+                    _attachment_has_data(value) for value in entry.values()
                 )
                 if not present:
                     yield Reference(name, kind="missing_attachment")

@@ -392,6 +392,17 @@ map_Kd "-dash.png"
         self.assertEqual(notebook({"missing.png": {"image/png": "  "}}), missing)
         self.assertEqual(notebook({"other.png": {"image/png": "aGVsbG8="}}), missing)
         self.assertEqual(notebook({"missing.png": {"image/png": "aGVsbG8="}}), [])
+        # Multiline image data is stored as a list of strings: all-blank
+        # chunks contain no image data, but any real chunk counts.
+        self.assertEqual(notebook({"missing.png": {"image/png": ["", "  "]}}), missing)
+        self.assertEqual(notebook({"missing.png": {"image/png": []}}), missing)
+        self.assertEqual(notebook({"missing.png": {"image/png": ["aGVs", "bG8="]}}), [])
+        self.assertEqual(notebook({"missing.png": {"image/png": ["", "aGVsbG8="]}}), [])
+        # Another usable representation in the MIME bundle still counts.
+        self.assertEqual(
+            notebook({"missing.png": {"image/png": ["", " "], "text/plain": "aGVsbG8="}}),
+            [],
+        )
         with self.assertRaises(ValueError):
             notebook(["missing.png"])
 
