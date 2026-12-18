@@ -243,6 +243,26 @@ body {background:url('sky.jpg')}
             Reference("after.png", 3, web_base="assets/"),
         ])
 
+    def test_html_legacy_backgrounds_are_assets_only_on_supported_elements(self):
+        text = '''<base href="art/">
+<BODY BACKGROUND="paper &amp; ink.jpg">
+<table background="grid.png" style="background-image: url(tile.png)">
+<tr background="row.png">
+<th background="head.png">Title</th>
+<td background="cell.png">Text</td></tr>
+<tr><td background></td><td background=""></td><td background="  "></td></tr>
+<tr><td data-background="ignored.png"><div background="skip.png"></div></td></tr>
+</table></body>'''
+        self.assertEqual(list(readers.web(text)), [
+            Reference("art/", 1, "base"),
+            Reference("paper & ink.jpg", 2, web_base="art/"),
+            Reference("grid.png", 3, web_base="art/"),
+            Reference("tile.png", 3, web_base="art/"),
+            Reference("row.png", 4, web_base="art/"),
+            Reference("head.png", 5, web_base="art/"),
+            Reference("cell.png", 6, web_base="art/"),
+        ])
+
     def test_html_reads_candidates_only_for_image_preloads(self):
         text = '''<html>
 <link rel="alternate PRELOAD" as="ImAgE" href="fallback.png"

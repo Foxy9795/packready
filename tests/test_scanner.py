@@ -216,6 +216,23 @@ thumbs/sheet.jpg#xywh=160,0,160,90""")
         self.assertEqual((finding["kind"], finding["target"]), ("missing", "assets/sky.png"))
         self.assertEqual(finding["sources"], [{"file": "index.html", "line": 2}])
 
+    def test_email_backgrounds_use_the_page_base_and_report_the_missing_table_image(self):
+        self.put("mail/news.html", '''<base href="../art/">
+<body background="paper.jpg">
+<table background="grid.png"></table></body>''')
+        self.put("art/paper.jpg", b"fixture")
+
+        report = scan(self.root)
+        self.assertEqual(report["summary"]["resolved"], 1)
+        finding, = report["findings"]
+        self.assertEqual((finding["kind"], finding["target"]), ("missing", "art/grid.png"))
+        self.assertEqual(finding["sources"], [{"file": "mail/news.html", "line": 3}])
+
+        self.put("art/grid.png", b"fixture")
+        repaired = scan(self.root)
+        self.assertEqual(repaired["summary"]["resolved"], 2)
+        self.assertEqual(repaired["findings"], [])
+
     def test_css_image_set_reports_missing_high_res_candidate(self):
         self.put("style.css", 'body {\n  background: image-set("lake.jpg" 1x, "lake2.jpg" 2x);\n}\n')
         self.put("lake.jpg", b"fixture")
