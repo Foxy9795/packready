@@ -34,7 +34,7 @@ The dashboard runs on `127.0.0.1` with a new port each time. It keeps scan resul
 | --- | --- |
 | reStructuredText | Single-line image and figure directives in .rst files. Includes, substitutions and custom extensions need manual review. |
 | Org mode (.org) | Single-line [[file:images/lake.jpg]] and [[file:docs/guide.pdf][Guide]] links, including spaces in paths. Skips comment lines and source blocks. Check multiline links, escaped brackets and search suffixes manually. |
-| Markdown and Obsidian | Local links, images, reference definitions, wiki links, embeds and Canvas file nodes. For `[![map](map.png)](guide.pdf)`, PackReady checks both files. Check more complex nested links manually. |
+| Markdown and Obsidian | Local links, images, reference definitions, wiki links, embeds and Canvas file nodes. Skips paired inline and multiline `%%` Obsidian comments outside code blocks (unmatched `%%` stays visible). For `[![map](map.png)](guide.pdf)`, PackReady checks both files. Check more complex nested links manually. |
 | WebVTT thumbnails | Single-line `.vtt` cues like `thumbs/sheet.jpg#xywh=0,0,160,90` (JPEG, PNG, WebP, GIF or AVIF). Check other image formats and multiline cues manually. |
 | Static sites | HTML and SVG assets, simple relative HTML directory bases, stylesheets, responsive images and image preloads, CSS imports and URLs |
 | Word, Excel and PowerPoint | Externally linked media and workbooks, local hyperlinks and missing embedded media in supported Open XML packages |

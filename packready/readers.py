@@ -308,6 +308,7 @@ def _inline_targets(line: str) -> Iterator[tuple[str, str]]:
 def _without_code(text: str) -> Iterator[tuple[int, str]]:
     fence = ""
     comment = False
+    cleaned: list[tuple[int, str, bool]] = []
     for number, line in enumerate(text.splitlines(), 1):
         match = _FENCE.match(line)
         if fence:
@@ -317,19 +318,42 @@ def _without_code(text: str) -> Iterator[tuple[int, str]]:
         if match:
             fence = match[1]
             continue
-        if line.startswith(("    ", "\t")) or not line.strip():
+        indented = line.startswith(("    ", "\t"))
+        if not indented:
+            if comment:
+                _, end, line = line.partition("-->")
+                if not end:
+                    continue
+                comment = False
+            line = re.sub(r"<!--.*?-->", " ", line)
+            if "<!--" in line:
+                line = line.split("<!--", 1)[0]
+                comment = True
+            line = re.sub(r"(`+).*?\1", " ", line)
+        cleaned.append((number, line, indented))
+
+    # Strip only paired Obsidian %% ... %% comments; unmatched %% leaves later lines visible.
+    total = len(cleaned)
+    idx = 0
+    while idx < total:
+        number, line, indented = cleaned[idx]
+        if indented or not line.strip():
+            idx += 1
             continue
-        if comment:
-            _, end, line = line.partition("-->")
-            if not end:
+        line = re.sub(r"%%.*?%%", " ", line)
+        if "%%" in line:
+            close_idx = next((j for j in range(idx + 1, total) if "%%" in cleaned[j][1]), None)
+            if close_idx is not None:
+                prefix = line.split("%%", 1)[0]
+                if prefix.strip():
+                    yield number, prefix
+                close_number, close_line, _ = cleaned[close_idx]
+                tail = close_line.partition("%%")[2]
+                cleaned[close_idx] = (close_number, tail, False)
+                idx = close_idx
                 continue
-            comment = False
-        line = re.sub(r"<!--.*?-->", " ", line)
-        if "<!--" in line:
-            line = line.split("<!--", 1)[0]
-            comment = True
-        line = re.sub(r"(`+).*?\1", " ", line)
         yield number, line
+        idx += 1
 
 
 @reader("Markdown & Obsidian", ".md", ".markdown", ".mdown")

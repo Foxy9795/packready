@@ -39,6 +39,25 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual((finding["kind"], finding["target"]), ("missing", "notes/docs/guide.pdf"))
         self.assertEqual(finding["sources"], [{"file": "notes/trip.org", "line": 5}])
 
+    def test_markdown_obsidian_comments_hide_commented_embeds_but_report_visible_missing(self):
+        self.put("notes/present.png", b"png")
+        self.put(
+            "notes/draft.md",
+            """%% ![[hidden.png]] %%
+![[present.png]]
+%%
+    %%
+Progress 75%%
+![[actual.png]]
+""",
+        )
+        report = scan(self.root)
+        self.assertEqual(report["summary"]["references"], 2)
+        self.assertEqual(report["summary"]["resolved"], 1)
+        (finding,) = report["findings"]
+        self.assertEqual((finding["kind"], finding["target"]), ("missing", "actual.png"))
+        self.assertEqual(finding["sources"], [{"file": "notes/draft.md", "line": 6}])
+
     def test_webvtt_groups_missing_sprite_sheet_until_it_is_added(self):
         source = "video/previews.vtt"
         self.put(source, """WEBVTT
