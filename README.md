@@ -25,6 +25,8 @@ packready ui --sample
 [Check your project on every pull request or before committing](docs/integrations.md).
 
 
+[Check an Obsidian vault for missing embeds and Canvas files](docs/obsidian.md).
+
 Prefer to start from scratch? [Rehearse a broken link, a repair and a verified ZIP in five minutes](docs/offline-rehearsal.md).
 
 **Windows x64** — download [PackReady.exe](https://github.com/Foxy9795/packready/releases/latest/download/PackReady.exe), launch it and choose **Try a sample**. The standalone build is unsigned and needs no Python installation. The [release notes](https://github.com/Foxy9795/packready/releases/latest) include its SHA-256 checksum.
