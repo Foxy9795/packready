@@ -2,8 +2,7 @@
 
 **Can you open this project without Wi-Fi?** Check the folder before you leave. Find missing images, music on another drive and files Windows still needs to download. Trace each problem back to the note, page or scene that uses it.
 
-[![Test PackReady](https://github.com/Foxy9795/packready/actions/workflows/tests.yml/badge.svg)](https://github.com/Foxy9795/packready/actions/workflows/tests.yml)
-[![MIT](https://img.shields.io/badge/license-MIT-126250)](LICENSE)
+[PyPI](https://pypi.org/project/packready/) · [Tests](https://github.com/Foxy9795/packready/actions/workflows/tests.yml) · [MIT license](LICENSE)
 
 [Download for Windows x64](https://github.com/Foxy9795/packready/releases/latest/download/PackReady.exe) · [Try the sample](#try-it-in-a-minute) · [What it checks](#what-it-checks) · [Find a first issue](https://github.com/Foxy9795/packready/labels/good%20first%20issue)
 
@@ -15,6 +14,16 @@
 [Install as a Python dependency and run checks in CI](PYPI.md)
 
 ## Try it in a minute
+
+**Python 3.11+** — install from [PyPI](https://pypi.org/project/packready/) in a virtual environment.
+
+```sh
+python -m pip install packready
+packready ui --sample
+```
+
+[Check your project on every pull request or before committing](docs/integrations.md).
+
 
 Prefer to start from scratch? [Rehearse a broken link, a repair and a verified ZIP in five minutes](docs/offline-rehearsal.md).
 
@@ -35,7 +44,7 @@ The dashboard runs on `127.0.0.1` with a new port each time. It keeps scan resul
 | Project | References PackReady looks for |
 | --- | --- |
 | reStructuredText | Single-line image and figure directives in .rst files. Includes, substitutions and custom extensions need manual review. |
-| Org mode (.org) | Single-line [[file:images/lake.jpg]] and [[file:docs/guide.pdf][Guide]] links, including spaces in paths. Skips comment lines and source blocks. Check multiline links, escaped brackets and search suffixes manually. |
+| Org mode (.org) | Single-line `[[file:images/lake.jpg]]` and `[[file:docs/guide.pdf][Guide]]` links, including spaces in paths. Skips comment lines and source blocks. Check multiline links, escaped brackets and search suffixes manually. |
 | Markdown and Obsidian | Local links, images, reference definitions, wiki links, embeds and Canvas file nodes. Skips paired inline and multiline `%%` Obsidian comments outside code blocks (unmatched `%%` stays visible). For `[![map](map.png)](guide.pdf)`, PackReady checks both files. Check more complex nested links manually. |
 | WebVTT thumbnails | Single-line `.vtt` cues like `thumbs/sheet.jpg#xywh=0,0,160,90` (JPEG, PNG, WebP, GIF or AVIF). Check other image formats and multiline cues manually. |
 | Static sites | HTML and SVG assets (including external paint URLs in `fill` and `stroke`), legacy HTML `background` images on `body`, `table`, `tr`, `td` and `th`, simple relative HTML directory bases, stylesheets, responsive images and image preloads, CSS imports and URLs |

@@ -33,6 +33,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
+      - name: Check repository links and assets outside the deliberately broken sample
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.11'
+        run: python -m packready scan . --exclude "packready/sample/" --fail-on blockers
       - name: Install the package and use it outside the checkout
         shell: bash
         run: |
