@@ -13,6 +13,8 @@
 
 [Install as a Python dependency and run checks in CI](PYPI.md)
 
+[Check that your Python wheel actually ships the files its help pages reference](docs/python-packages.md).
+
 ## Try it in a minute
 
 **Python 3.11+** — install from [PyPI](https://pypi.org/project/packready/) in a virtual environment.
