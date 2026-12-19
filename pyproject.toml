@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "packready"
-version = "0.3.0"
+version = "0.3.1"
 description = "Check which project files and linked assets will be available offline."
 requires-python = ">=3.11"
-readme = "README.md"
+readme = "PYPI.md"
 license = "MIT"
 license-files = ["LICENSE", "packready/web/*-LICENSE.txt"]
 authors = [{name = "PackReady contributors"}]
@@ -19,6 +19,8 @@ classifiers = [
 ]
 
 [project.urls]
+Documentation = "https://github.com/Foxy9795/packready#readme"
+Changelog = "https://github.com/Foxy9795/packready/releases"
 Repository = "https://github.com/Foxy9795/packready"
 Issues = "https://github.com/Foxy9795/packready/issues"
 

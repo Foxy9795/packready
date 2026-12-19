@@ -12,6 +12,8 @@
   <img src="docs/report.png" alt="PackReady shows four blockers and one case mismatch in an Alpine field guide. The selected missing map is linked from two notes on line 5.">
 </picture>
 
+[Install as a Python dependency and run checks in CI](PYPI.md)
+
 ## Try it in a minute
 
 Prefer to start from scratch? [Rehearse a broken link, a repair and a verified ZIP in five minutes](docs/offline-rehearsal.md).
