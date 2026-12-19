@@ -13,7 +13,7 @@ from . import __version__
 from .manifest import read_report, verify
 from .office import OFFICE_FORMATS
 from .readers import READERS
-from .scanner import sample, scan
+from .scanner import markdown_links, sample, scan
 
 
 def _write(path: Path, data: bytes, overwrite: bool):
@@ -71,6 +71,25 @@ def _print_report(report):
         if issue["occurrences"] > 5:
             print(f"  {issue['occurrences']} references in total")
         print(f"  {issue['action']}")
+
+
+def _check_links(options):
+    report = markdown_links(options.folder, exclude=options.exclude)
+    count = report["summary"]["sources"]
+    if not count:
+        print("No readable Markdown sources found.")
+    failed = not count
+    for item in report["findings"]:
+        if item["kind"] == "remote":
+            continue
+        failed = True
+        print(f"[{item['title']}] {_terminal(item['target'])}")
+        for source in item["sources"]:
+            print(f"  {_terminal(source['file'])}:{source['line'] or '?'}")
+        if item["sources_truncated"]:
+            print(f"  {item['occurrences']} references in total")
+    print(f"Checked {_count(count, 'Markdown source')} for local references.")
+    return int(failed)
 
 
 def _scan(options):
@@ -138,6 +157,8 @@ def _parser():
     dashboard.add_argument("--sample", action="store_true", help="Scan the bundled sample")
     dashboard.add_argument("--no-browser", action="store_true", help="Only print the local URL")
     modes.add_parser("formats", help="List recognized file extensions and filenames")
+    links = modes.add_parser("check-links", help="Check local Markdown paths without fetching URLs")
+    links.add_argument("folder", nargs="?", type=Path, default=Path.cwd())
     check = modes.add_parser("scan", help="Scan a local project or the sample")
     check.add_argument(
         "folder", nargs="?", type=Path, help="Project directory (default: current folder)"
@@ -162,7 +183,7 @@ def _parser():
     bundle = modes.add_parser("bundle", help="Make a verified travel ZIP outside the source folder")
     bundle.add_argument("folder", type=Path)
     bundle.add_argument("destination", type=Path, help="New local .zip destination")
-    for command in (check, compare, bundle):
+    for command in (check, compare, bundle, links):
         command.add_argument(
             "--exclude",
             action="append",
@@ -184,6 +205,8 @@ def main(argv=None):
         if options.mode == "formats":
             _print_formats()
             return 0
+        if options.mode == "check-links":
+            return _check_links(options)
         if options.mode == "scan":
             return _scan(options)
         if options.mode == "verify":

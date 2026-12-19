@@ -1,0 +1,1 @@
+include tools/build_demo.py examples/check_installed_assets.py

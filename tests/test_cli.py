@@ -15,6 +15,33 @@ from packready.scanner import scan
 
 
 class CommandTests(unittest.TestCase):
+    def test_markdown_links_check_paths_without_requiring_offline_assets(self):
+        (self.source / "style.css").write_text("url(missing.png)", encoding="utf-8")
+        (self.source / "My guide.md").write_text("## Intro", encoding="utf-8")
+        (self.source / "B.MD").write_text(
+            "[guide](My%20guide.md#intro)\n![badge](https://example.org/logo.png)\n"
+            "See [^note].\n[^note]: All users need [styles](style.css).\n",
+            encoding="utf-8",
+        )
+        clean = self.cli("check-links", self.source)
+        self.assertEqual(clean.returncode, 0, clean.stdout)
+        self.assertIn("3 Markdown sources", clean.stdout)
+        (self.source / "My guide.md").rename(self.source / "new.md")
+        broken = self.cli("check-links", self.source)
+        self.assertEqual(broken.returncode, 1)
+        self.assertIn("My guide.md", broken.stdout)
+        self.assertIn("B.MD:1", broken.stdout)
+        self.assertNotIn("missing.png", broken.stdout)
+
+    def test_markdown_links_reject_empty_scope_and_case_errors(self):
+        result = self.cli("check-links", self.source, "--exclude", "*.md")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("No readable Markdown", result.stdout)
+        (self.source / "A.md").write_text("![Photo](Mountain.jpg)", encoding="utf-8")
+        result = self.cli("check-links", self.source)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("A.md:1", result.stdout)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -74,6 +74,14 @@ def scan(
     return operation.run()
 
 
+def markdown_links(folder: Path | str, *, exclude: Iterable[str] = ()) -> dict:
+    """Index all targets but read only Markdown sources for a local CI check."""
+    root = Path(os.path.abspath(Path(folder).expanduser()))
+    storage.check_root(root)
+    check = _Scan(root, False, tuple(exclude), None, None)
+    return check.run(source_suffixes=(".md", ".markdown", ".mdown"))
+
+
 def sample(**options) -> dict:
     report = scan(SAMPLE_ROOT, **options)
     report["project"] = "Alpine field guide"
@@ -305,7 +313,7 @@ class _Scan:
         except (ValueError, TypeError, AssertionError, RecursionError):
             self.issue("unreadable", path)
 
-    def run(self):
+    def run(self, *, source_suffixes=None):
         try:
             self._walk()
             links = {p for p, item in self.files.items() if item["availability"] == "link"}
@@ -315,6 +323,8 @@ class _Scan:
             self._tick(force=True)
             for path in sorted(self.files):
                 self._tick()
+                if source_suffixes and not path.lower().endswith(source_suffixes):
+                    continue
                 self._inspect(path, index)
                 self.inspected += 1
         except _Limit:

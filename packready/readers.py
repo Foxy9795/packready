@@ -369,7 +369,8 @@ def markdown(text: str) -> Iterator[Reference]:
     uses = []
     for number, line in _without_code(text):
         definition = _DEFINITION.match(line)
-        if definition:
+        # Footnote definitions contain prose that can itself include links.
+        if definition and not definition[1].startswith("^"):
             definitions.setdefault(definition[1].casefold(), definition[2] or definition[3])
             continue
         for match in _WIKI.finditer(line):

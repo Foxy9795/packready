@@ -15,6 +15,8 @@
 
 [Check that your Python wheel actually ships the files its help pages reference](docs/python-packages.md).
 
+**For documentation CI**, run `packready check-links .` at the repository root. It checks local paths from Markdown documents, including images and wiki embeds, while skipping remote badges and URLs. It never fetches links. It checks the file portion of a link with a fragment, without validating heading names. Missing files, case mismatches, incomplete scans and an empty set of Markdown sources return a nonzero exit code. Use `packready scan` for full offline readiness.
+
 ## Try it in a minute
 
 **Python 3.11+** — install from [PyPI](https://pypi.org/project/packready/) in a virtual environment.

@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - run: python -m pip install packready==0.3.1
+      - run: python -m pip install packready==0.4.0
       - run: packready scan docs --fail-on blockers
 ```
 
@@ -36,7 +36,7 @@ repos:
       - id: packready
         name: Check offline assets
         language: python
-        additional_dependencies: [packready==0.3.1]
+        additional_dependencies: [packready==0.4.0]
         entry: packready scan docs --fail-on blockers
         pass_filenames: false
         always_run: true

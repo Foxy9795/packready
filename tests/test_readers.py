@@ -122,6 +122,18 @@ Example::
             ],
         )
 
+    def test_footnote_prose_is_not_a_path_but_its_links_are_checked(self):
+        text = """See the note[^pat] and [guide][ref].
+
+[^pat]: All users need [instructions](setup.md) and ![map](map.svg).
+[ref]: guide.md
+"""
+        self.assertEqual(list(readers.markdown(text)), [
+            Reference("setup.md", 3, "link"),
+            Reference("map.svg", 3),
+            Reference("guide.md", 1, "link"),
+        ])
+
     def test_markdown_linked_thumbnails_keep_both_targets(self):
         text = r"""`[![example](ignored.png)](ignored.pdf)`
 [![map](images/map_(a).png)](<trail guide.pdf>) [key](key.md)

@@ -4,20 +4,17 @@ Check a folder for missing assets before sharing it or going offline. Scan Markd
 
 ## Install
 
-When installing from PyPI, use `python -m pip install packready`. To install a specific release directly from GitHub, use this line in a requirements file:
-
-```text
-packready @ https://github.com/Foxy9795/packready/releases/download/v0.3.0/packready-0.3.0-py3-none-any.whl#sha256=1773c68a6a89f1fe55a2d82fe86388b9726ea872f68b7965f8321453dd11e7d5
-```
-
-## Run a check in CI
+Use Python 3.11 or newer in a virtual environment.
 
 ```sh
-packready formats
-packready scan docs --fail-on blockers
+python -m pip install packready
 ```
 
-The second command exits with status 1 if there are blockers. Check coverage separately. An inventory with no parsed sources cannot establish that all assets are available.
+## Check Markdown paths in CI
+
+Run `packready check-links .` in a clean checkout. It checks local files referenced by Markdown, including links inside footnotes, without fetching external URLs or failing on remote badges. It checks file paths, not heading anchors. It fails on missing references, case mismatches, incomplete scans or an empty Markdown inventory.
+
+For offline trips use `packready scan docs --fail-on blockers` to include other supported formats and flag remote assets too.
 
 ## Use the scanner in a Python project
 

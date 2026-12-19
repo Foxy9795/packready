@@ -8,17 +8,17 @@ For a project using Python 3.11 or newer, add this entry to your existing test d
 
 ```toml
 [dependency-groups]
-test = ["packready>=0.3.1,<0.4"]
+test = ["packready>=0.4.0,<0.5"]
 ```
 
-With uv, run `uv add --group test "packready>=0.3.1,<0.4"` instead of editing by hand. Keep this dependency in the test environment unless your application actually runs scans.
+With uv, run `uv add --group test "packready>=0.4.0,<0.5"` instead of editing by hand. Keep this dependency in the test environment unless your application actually runs scans.
 
 ## Check the installed folder
 
 Copy [check_installed_assets.py](../examples/check_installed_assets.py) into your release checks. In a fresh virtual environment install your wheel and the test dependency, then run the script. Substitute your own wheel name, distribution name and installed data path.
 
 ```sh
-python -m pip install ./dist/trail_guide-1.0-py3-none-any.whl "packready>=0.3.1,<0.4"
+python -m pip install ./dist/trail_guide-1.0-py3-none-any.whl "packready>=0.4.0,<0.5"
 python -I check_installed_assets.py trail-guide trail_guide/help
 ```
 
