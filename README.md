@@ -2,7 +2,7 @@
 
 **Can you open this project without Wi-Fi?** Check the folder before you leave. Find missing images, music on another drive and files Windows still needs to download. Trace each problem back to the note, page or scene that uses it.
 
-[PyPI](https://pypi.org/project/packready/) · [Tests](https://github.com/Foxy9795/packready/actions/workflows/tests.yml) · [MIT license](LICENSE)
+[Try the interactive report in your browser](https://foxy9795.github.io/packready/) · [PyPI](https://pypi.org/project/packready/) · [Tests](https://github.com/Foxy9795/packready/actions/workflows/tests.yml) · [MIT license](LICENSE)
 
 [Download for Windows x64](https://github.com/Foxy9795/packready/releases/latest/download/PackReady.exe) · [Try the sample](#try-it-in-a-minute) · [What it checks](#what-it-checks) · [Find a first issue](https://github.com/Foxy9795/packready/labels/good%20first%20issue)
 
