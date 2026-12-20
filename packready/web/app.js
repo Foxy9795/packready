@@ -590,6 +590,7 @@ window.addEventListener("beforeprint", () => {
     const article = element("article");
     article.append(element("h3", "", item.title + " · " + item.target), element("p", "", item.action));
     if (item.hint) article.append(element("p", "", item.hint));
+    if (item.sources_truncated) article.append(element("p", "", referenceSummary(item)));
     for (const ref of item.sources) article.append(element("p", "", referenceLabel(ref, true)));
     return article;
   });
