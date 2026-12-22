@@ -527,3 +527,16 @@ map_Kd "-dash.png"
         )
         with self.assertRaises(ValueError):
             list(readers.kdenlive("<!DOCTYPE mlt><mlt/>"))
+
+
+    def test_html_reads_src_only_for_image_inputs(self):
+                text = '''<input src="missing-default.png">
+                <input type="text" src="missing-text.png">
+                <input type="HIDDEN" src="missing-hidden.png">
+                <input type="ImAgE" src="button.png">
+                <img src="photo.png">'''
+                self.assertEqual(list(readers.web(text)), [
+                    Reference("button.png", 4),
+                    Reference("photo.png", 5),
+                ])
+        

@@ -602,3 +602,21 @@ thumbs/sheet.jpg#xywh=160,0,160,90""")
             self.assertEqual(check(0x400, tag, 0xFFFFFFFF), "unknown")
             self.assertEqual(check(0x400, tag, None), "unknown")
         self.assertEqual(storage.windows_availability(0x400, 0xA0000003), "link")
+
+
+    def test_html_input_src_reports_only_missing_image_button(self):
+                self.put("form.html", '''<input src="ignored-default.png">
+                <input type="hidden" src="ignored-hidden.png">
+                <input type="IMAGE" src="button.png">''')
+
+            report = scan(self.root)
+        self.assertEqual(report["summary"]["references"], 1)
+        self.assertEqual(report["summary"]["resolved"], 0)
+        finding, = report["findings"]
+        self.assertEqual((finding["kind"], finding["target"]), ("missing", "button.png"))
+        self.assertEqual(finding["sources"], [{"file": "form.html", "line": 3}])
+
+        self.put("button.png", b"fixture")
+        report = scan(self.root)
+        self.assertEqual(report["status"], "clear")
+        self.assertEqual(report["findings"], [])
