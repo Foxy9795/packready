@@ -44,6 +44,17 @@ repos:
 
 Run `pre-commit run packready --all-files`. Local scans can see untracked files. Keep the CI check to catch images you forgot to commit.
 
+## MkDocs
+
+Use [MkDocs PackReady](https://github.com/Foxy9795/mkdocs-packready) to check
+the rendered site after the build. It checks references added by themes and
+stylesheets, such as a local font or a CSS background image. The plugin installs
+PackReady as a dependency and can flag assets that require a network connection.
+
+The [release](https://github.com/Foxy9795/mkdocs-packready/releases/tag/v0.1.0)
+includes an installable wheel. The [offline example](https://github.com/Foxy9795/mkdocs-packready/tree/main/example)
+shows a build that passes with its image present and fails when the image is moved.
+
 ## Verify the setup
 
 In a temporary project, put `![Map](map.png)` in `docs/index.md`. Run the check before and after adding `docs/map.png`. The first run should exit with 1 and name the missing image. The second should exit with 0. PackReady checks file availability, not image validity.
