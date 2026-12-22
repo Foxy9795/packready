@@ -151,8 +151,19 @@ def check_reference_locations(page, session, folder):
     expect(details).not_to_contain_text("Showing the first")
     assert download_checklist(page).count(notice) == 1
 
+    def check_locations(articles):
+        truncated = articles.filter(has_text="map.png")
+        complete = articles.filter(has_text="trail.png")
+        expect(truncated.get_by_text(notice, exact=True)).to_have_count(1)
+        expect(complete).not_to_contain_text("Showing the first")
+        for article, start in ((truncated, 1), (complete, 42)):
+            locations = article.locator("p").filter(has_text="notes.md:")
+            expect(locations).to_have_text([f"notes.md:{line}" for line in range(start, start + 40)])
 
-def check_print(page, coverage, findings):
+    check_print(page, (), ("map.png", "trail.png"), check_locations)
+
+
+def check_print(page, coverage, findings, check_articles=None):
     page.emulate_media(media="print")
     page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
     try:
@@ -168,6 +179,8 @@ def check_print(page, coverage, findings):
         expect(articles).to_have_count(len(findings))
         for title in findings:
             expect(articles.filter(has_text=title)).to_have_count(1)
+        if check_articles is not None:
+            check_articles(articles)
         assert page.pdf(format="A4").startswith(b"%PDF-")
     finally:
         page.evaluate("window.dispatchEvent(new Event('afterprint'))")
