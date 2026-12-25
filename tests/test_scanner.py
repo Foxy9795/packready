@@ -233,6 +233,23 @@ thumbs/sheet.jpg#xywh=160,0,160,90""")
         self.assertEqual(repaired["summary"]["resolved"], 2)
         self.assertEqual(repaired["findings"], [])
 
+    def test_svg_external_effect_files_are_checked_but_local_fragments_are_not(self):
+        self.put("art/plan.svg", """<svg xmlns="http://www.w3.org/2000/svg">
+<path filter="url(shadows.svg#drop)" clip-path="url(#here)"/>
+<path marker-end="url(arrows.svg#end)"/>
+</svg>""")
+        self.put("art/shadows.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+        report = scan(self.root)
+        self.assertEqual(report["summary"]["resolved"], 1)
+        finding, = report["findings"]
+        self.assertEqual((finding["kind"], finding["target"]), ("missing", "art/arrows.svg"))
+        self.assertEqual(finding["sources"], [{"file": "art/plan.svg", "line": 3}])
+
+        self.put("art/arrows.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
+        repaired = scan(self.root)
+        self.assertEqual(repaired["summary"]["resolved"], 2)
+        self.assertEqual(repaired["findings"], [])
+
     def test_svg_paint_files_resolve_external_urls_and_ignore_internal_fragments(self):
         self.put("art/drawing.svg", '''<svg xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="local"/></defs>
