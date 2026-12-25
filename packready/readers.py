@@ -165,6 +165,7 @@ class WebReader(HTMLParser):
         self.references: list[Reference] = []
         self.base: str | None = None
         self.in_style = False
+        self.svg_depth = 0
 
     def add_css(self, text: str):
         offset = self.getpos()[0] - 1
@@ -174,6 +175,8 @@ class WebReader(HTMLParser):
         values = dict(attrs)
         line = self.getpos()[0]
         self.in_style = tag == "style"
+        if tag == "svg":
+            self.svg_depth += 1
         if tag == "base" and "href" in values and self.base is None:
             self.base = (values["href"] or "").strip()
             if self.base:
@@ -208,12 +211,17 @@ class WebReader(HTMLParser):
                 self.references.append(Reference(values[field], line))
         if values.get("srcset"):
             self.references.extend(Reference(url, line) for url in _srcset(values["srcset"]))
-        # SVG paint attributes can reference another document just like inline CSS.
-        for field in ("fill", "stroke", "style"):
+        # SVG presentation attributes can reference another document just like inline CSS.
+        fields = ("fill", "stroke", "style")
+        if self.svg_depth:
+            fields += ("clip-path", "mask", "filter", "marker", "marker-start", "marker-mid", "marker-end")
+        for field in fields:
             if values.get(field):
                 self.add_css(values[field])
 
     def handle_endtag(self, tag: str):
+        if tag == "svg" and self.svg_depth:
+            self.svg_depth -= 1
         if tag == "style":
             self.in_style = False
 

@@ -275,6 +275,25 @@ body {background:url('sky.jpg')}
             Reference("cell.png", 6, web_base="art/"),
         ])
 
+    def test_external_svg_effects_keep_base_and_line_numbers(self):
+        text = """<base href="assets/">
+<svg>
+<path clip-path="url(shape.svg#clip)" mask="url(mask.svg#m)" filter="blur(2px) url(fx.svg#fx)"/>
+<path marker-start="url(a.svg#s)" marker-mid="url(b.svg#m)" marker-end="url(c.svg#e)"/>
+<path clip-path="circle(50%)" filter="none" marker="url(all.svg#a)"/>
+</svg>
+<div filter="url(unrelated.svg)"></div>"""
+        self.assertEqual(list(readers.web(text)), [
+            Reference("assets/", 1, "base"),
+            Reference("shape.svg#clip", 3, web_base="assets/"),
+            Reference("mask.svg#m", 3, web_base="assets/"),
+            Reference("fx.svg#fx", 3, web_base="assets/"),
+            Reference("a.svg#s", 4, web_base="assets/"),
+            Reference("b.svg#m", 4, web_base="assets/"),
+            Reference("c.svg#e", 4, web_base="assets/"),
+            Reference("all.svg#a", 5, web_base="assets/"),
+        ])
+
     def test_svg_paint_attributes_reuse_css_urls_and_keep_source_lines(self):
         text = '''<base href="art/">
 <svg xmlns="http://www.w3.org/2000/svg">
